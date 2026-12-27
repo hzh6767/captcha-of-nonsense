@@ -11,6 +11,7 @@ const {
   SKIP_DELTA,
   METER_MIN,
   METER_MAX,
+  repeatActivation,
   nextRound,
   summarizeRound,
   isApproved,
@@ -133,4 +134,19 @@ test("a five-question recap separates skipped answers from index zero", () => {
     { verified: 5, inconclusive: 0, skipped: 0 });
   assert.deepEqual(summarizeRound(challenges.map(() => null)),
     { verified: 0, inconclusive: 0, skipped: 5 });
+});
+
+test("touch double taps never consume a second action even when WebKit reports two single clicks", () => {
+  assert.equal(repeatActivation(1, true, Infinity), false);
+  assert.equal(repeatActivation(1, true, 90), true);
+  assert.equal(repeatActivation(2, true, 299), true);
+  assert.equal(repeatActivation(2, true, 300), false);
+  assert.equal(repeatActivation(1, true, 650), false);
+});
+
+test("mouse double clicks are guarded and keyboard activations remain independent", () => {
+  assert.equal(repeatActivation(2, false, Infinity), true);
+  assert.equal(repeatActivation(1, false, 20), false);
+  assert.equal(repeatActivation(0, true, 20), false);
+  assert.equal(repeatActivation(0, false, 10), false);
 });

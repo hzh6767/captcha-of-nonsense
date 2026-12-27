@@ -13,6 +13,7 @@ Open `index.html` in any modern browser. There is no build step, dependency, acc
 - Single-select answer group exposed as a keyboard-navigable radio group
 - A completely unscientific humanity meter
 - Responsive layout and live result announcements
+- Protection against accidental double-clicks and double-taps on Verify or Skip. Keyboard controls remain available immediately.
 - All content generated locally in the browser
 
 ## Layout

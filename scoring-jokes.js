@@ -51,6 +51,13 @@
   const METER_MIN = 4;
   const METER_MAX = 99;
 
+  // Touch click counts differ across browsers. Keyboard and assistive clicks
+  // carry a zero count and should never be suppressed by a previous tap.
+  function repeatActivation(clickCount, touch, elapsedMs) {
+    if (clickCount === 0) return false;
+    return touch ? elapsedMs >= 0 && elapsedMs < 300 : clickCount > 1;
+  }
+
   function nextRound(round, total) {
     return (round + 1) % total;
   }
@@ -98,6 +105,7 @@
     SKIP_DELTA,
     METER_MIN,
     METER_MAX,
+    repeatActivation,
     nextRound,
     summarizeRound,
     isApproved,

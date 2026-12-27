@@ -4,6 +4,7 @@
   const {
     challenges,
     START_HUMANITY,
+    repeatActivation,
     nextRound,
     summarizeRound,
     isApproved,
@@ -140,17 +141,34 @@
     title.focus();
   }
 
-  for (const button of [verify, skip]) {
+  function repeatGuard(button) {
+    let touch = false;
+    let lastTap = -Infinity;
+    // WebKit can report a touch as a mouse click after a touch pointerdown.
+    button.addEventListener("pointerdown", (event) => {
+      touch = event.pointerType === "touch";
+    });
     button.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && event.repeat) event.preventDefault();
     });
+    return (event) => {
+      const tapped = touch || event.pointerType === "touch";
+      touch = false;
+      if (repeatActivation(event.detail, tapped, event.timeStamp - lastTap)) return true;
+      lastTap = tapped && event.detail ? event.timeStamp : -Infinity;
+      return false;
+    };
   }
+
+  const repeatedVerify = repeatGuard(verify);
+  const repeatedSkip = repeatGuard(skip);
 
   verify.addEventListener("click", (event) => {
     if (selected === null) return;
+    const repeated = repeatedVerify(event);
     if (locked) {
       // The second click of a double-click still belongs to the submission.
-      if (event.detail > 1) return;
+      if (repeated) return;
       advance();
       return;
     }
@@ -173,7 +191,7 @@
   });
 
   skip.addEventListener("click", (event) => {
-    if (locked || event.detail > 1) return;
+    if (locked || repeatedSkip(event)) return;
     record(null);
     humanity = applySkip(humanity);
     updateMeter();
