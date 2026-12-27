@@ -55,6 +55,16 @@
     return (round + 1) % total;
   }
 
+  function summarizeRound(choices) {
+    const totals = { verified: 0, inconclusive: 0, skipped: 0 };
+    choices.forEach((choice, index) => {
+      if (choice === null) totals.skipped++;
+      else if (isApproved(challenges[index], choice)) totals.verified++;
+      else totals.inconclusive++;
+    });
+    return totals;
+  }
+
   function isApproved(challenge, index) {
     return index === challenge.preferred;
   }
@@ -89,6 +99,7 @@
     METER_MIN,
     METER_MAX,
     nextRound,
+    summarizeRound,
     isApproved,
     applyAnswer,
     applySkip,

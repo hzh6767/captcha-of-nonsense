@@ -12,6 +12,7 @@ const {
   METER_MIN,
   METER_MAX,
   nextRound,
+  summarizeRound,
   isApproved,
   applyAnswer,
   applySkip,
@@ -123,4 +124,13 @@ test("every challenge has a distinct question and at least one distractor", () =
     assert.equal(new Set(challenge.answers.map(([, label]) => label)).size, challenge.answers.length);
     assert.ok(challenge.answers.length > 1);
   }
+});
+
+test("a five-question recap separates skipped answers from index zero", () => {
+  const answers = [1, null, 0, 2, 3];
+  assert.deepEqual(summarizeRound(answers), { verified: 3, inconclusive: 1, skipped: 1 });
+  assert.deepEqual(summarizeRound(challenges.map(c => c.preferred)),
+    { verified: 5, inconclusive: 0, skipped: 0 });
+  assert.deepEqual(summarizeRound(challenges.map(() => null)),
+    { verified: 0, inconclusive: 0, skipped: 5 });
 });

@@ -8,7 +8,8 @@ Open `index.html` in any modern browser. There is no build step, dependency, acc
 
 ## Features
 
-- Five rotating nonsense challenges
+- Five rotating nonsense challenges with a recap of verified, inconclusive and skipped answers after each set
+- An ongoing score across sets until you choose **Reset experiment**
 - Single-select answer group exposed as a keyboard-navigable radio group
 - A completely unscientific humanity meter
 - Responsive layout and live result announcements

@@ -101,3 +101,16 @@ footer button { border: 0; padding: 0; color: var(--blue); background: transpare
   .actions { grid-template-columns: 1fr; }
   footer { flex-direction: column; }
 }
+
+.recap:not(:empty) {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--acid);
+  font-size: .82rem;
+  line-height: 1.65;
+}
+@media (prefers-reduced-motion: reduce) {
+  .answer, .meter span { transition: none; }
+  .answer:not(:disabled):hover { transform: none; }
+}

@@ -5,6 +5,7 @@
     challenges,
     START_HUMANITY,
     nextRound,
+    summarizeRound,
     isApproved,
     applyAnswer,
     applySkip,
@@ -31,6 +32,16 @@
   let humanity = START_HUMANITY;
   let selected = null;
   let locked = false;
+  const choices = [];
+  const recap = document.querySelector("#recap");
+
+  function record(choice) {
+    choices.push(choice);
+    if (choices.length !== challenges.length) return;
+    const { verified, inconclusive, skipped } = summarizeRound(choices);
+    recap.textContent = `Last set · ${verified} verified · ${inconclusive} inconclusive · ${skipped} skipped`;
+    choices.length = 0;
+  }
 
   function setResult(headline, detail, passed = false) {
     result.replaceChildren();
@@ -129,9 +140,11 @@
     title.focus();
   }
 
-  verify.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && event.repeat) event.preventDefault();
-  });
+  for (const button of [verify, skip]) {
+    button.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && event.repeat) event.preventDefault();
+    });
+  }
 
   verify.addEventListener("click", (event) => {
     if (selected === null) return;
@@ -144,6 +157,7 @@
     locked = true;
     const challenge = challenges[round];
     const approved = isApproved(challenge, selected);
+    record(selected);
     humanity = applyAnswer(humanity, approved);
     updateMeter();
     [...grid.children].forEach((item) => {
@@ -158,7 +172,9 @@
     );
   });
 
-  skip.addEventListener("click", () => {
+  skip.addEventListener("click", (event) => {
+    if (locked || event.detail > 1) return;
+    record(null);
     humanity = applySkip(humanity);
     updateMeter();
     advance();
@@ -167,6 +183,8 @@
 
   document.querySelector("#reset").addEventListener("click", () => {
     round = 0;
+    choices.length = 0;
+    recap.textContent = "";
     humanity = START_HUMANITY;
     updateMeter();
     renderChallenge();
