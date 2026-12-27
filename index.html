@@ -37,6 +37,8 @@
         <button id="skip" class="secondary" type="button">THIS QUESTION IS HAUNTED</button>
       </div>
 
+      <button type="button" class="undo" id="undo" hidden>Undo skip</button>
+
       <div id="result" class="result" aria-live="polite">
         <strong>Awaiting a suspiciously human decision.</strong>
         <span>Accuracy is optional. Commitment is mandatory.</span>
@@ -50,7 +52,12 @@
       </div>
       <div class="meter" aria-hidden="true"><span id="meter-fill"></span></div>
       <div class="meter-scale"><span>TOASTER</span><span>HUMAN-ISH</span><span>DEFINITELY A WIZARD</span></div>
+      <p id="points" class="points" role="status"></p>
       <div id="recap" class="recap" role="status"></div>
+      <details id="review" hidden>
+        <summary>Review the last five decisions</summary>
+        <ol id="decisions"></ol>
+      </details>
     </section>
 
     <footer>

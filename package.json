@@ -6,6 +6,6 @@
   "license": "MIT",
   "scripts": {
     "check": "node --check app.js && node --check scoring-jokes.js",
-    "test": "node --test tests/scoring.test.mjs"
+    "test": "node --test tests/scoring.test.mjs && node tests/browser.cjs"
   }
 }

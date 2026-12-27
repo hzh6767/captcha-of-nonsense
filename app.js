@@ -7,6 +7,9 @@
     repeatActivation,
     nextRound,
     summarizeRound,
+    reviewRound,
+    METER_MIN,
+    METER_MAX,
     isApproved,
     applyAnswer,
     applySkip,
@@ -36,12 +39,50 @@
   const choices = [];
   const recap = document.querySelector("#recap");
 
-  function record(choice) {
+  const undo = document.querySelector("#undo");
+  const review = document.querySelector("#review");
+  const decisions = document.querySelector("#decisions");
+  const points = document.querySelector("#points");
+  let lastSet = [];
+  let lastDelta = 0;
+  let beforeSkip = null;
+
+  function signed(n) {
+    return n > 0 ? "+" + n : String(n);
+  }
+
+  function showLastSet(open = false) {
+    recap.textContent = "";
+    decisions.replaceChildren();
+    review.hidden = lastSet.length === 0;
+    review.open = open && !review.hidden;
+    if (review.hidden) return;
+    const { verified, inconclusive, skipped } = summarizeRound(lastSet);
+    recap.textContent = `Last set · ${verified} verified · ${inconclusive} inconclusive · ${skipped} skipped`;
+    for (const item of reviewRound(lastSet)) {
+      const row = document.createElement("li");
+      const question = document.createElement("strong");
+      const answer = document.createElement("span");
+      question.textContent = item.question;
+      answer.textContent = `${item.pick} (${signed(item.delta)}) · Model pick: ${item.preferred}`;
+      row.append(question, answer, item.reason);
+      decisions.append(row);
+    }
+  }
+
+  function record(choice, score) {
+    lastDelta = score - humanity;
+    humanity = score;
+    updateMeter();
     choices.push(choice);
     if (choices.length !== challenges.length) return;
-    const { verified, inconclusive, skipped } = summarizeRound(choices);
-    recap.textContent = `Last set · ${verified} verified · ${inconclusive} inconclusive · ${skipped} skipped`;
-    choices.length = 0;
+    lastSet = choices.splice(0);
+    showLastSet();
+  }
+
+  function discardUndo() {
+    beforeSkip = null;
+    undo.hidden = true;
   }
 
   function setResult(headline, detail, passed = false) {
@@ -59,6 +100,9 @@
     scoreLabel.textContent = `HUMANITY: ${value}%`;
     meterNumber.textContent = `${value}%`;
     meterFill.style.width = `${value}%`;
+    const change = lastDelta ? ` (${signed(lastDelta)})` : "";
+    const limit = humanity === value ? "" : ` · Meter limited to ${METER_MIN}–${METER_MAX}%`;
+    points.textContent = `Score ${humanity}${change}${limit}`;
   }
 
   function paintSelection(index) {
@@ -72,6 +116,7 @@
 
   function choose(index, focusChosen = false) {
     if (locked) return;
+    discardUndo();
     selected = index;
     paintSelection(index);
     if (focusChosen) grid.children[index].focus();
@@ -175,9 +220,7 @@
     locked = true;
     const challenge = challenges[round];
     const approved = isApproved(challenge, selected);
-    record(selected);
-    humanity = applyAnswer(humanity, approved);
-    updateMeter();
+    record(selected, applyAnswer(humanity, approved));
     [...grid.children].forEach((item) => {
       item.disabled = true;
     });
@@ -192,17 +235,38 @@
 
   skip.addEventListener("click", (event) => {
     if (locked || repeatedSkip(event)) return;
-    record(null);
-    humanity = applySkip(humanity);
-    updateMeter();
+    // Keep a single snapshot, including a possible rollover into a new set.
+    beforeSkip = { round, humanity, lastDelta, selected, choices: choices.slice(), lastSet, open: review.open };
+    undo.hidden = false;
+    record(null, applySkip(humanity));
     advance();
     setResult("Question safely exorcised.", "Skipping is a deeply human response to bad metrics.", true);
   });
 
+  undo.addEventListener("click", () => {
+    if (!beforeSkip) return;
+    const saved = beforeSkip;
+    discardUndo();
+    round = saved.round;
+    humanity = saved.humanity;
+    lastDelta = saved.lastDelta;
+    lastSet = saved.lastSet;
+    choices.splice(0, choices.length, ...saved.choices);
+    showLastSet(saved.open);
+    updateMeter();
+    renderChallenge();
+    if (saved.selected === null) title.focus();
+    else choose(saved.selected, true);
+    setResult("Skip undone.", saved.selected === null ? ANSWER_COPY : RECORDED_COPY);
+  });
+
   document.querySelector("#reset").addEventListener("click", () => {
     round = 0;
+    discardUndo();
     choices.length = 0;
-    recap.textContent = "";
+    lastSet = [];
+    lastDelta = 0;
+    showLastSet();
     humanity = START_HUMANITY;
     updateMeter();
     renderChallenge();

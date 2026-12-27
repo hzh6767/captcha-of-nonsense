@@ -93,6 +93,21 @@
     return pick ? pick[1] : "something unknowable";
   }
 
+  function reviewRound(choices) {
+    return choices.map((choice, index) => {
+      const problem = challenges[index];
+      const skipped = choice === null;
+      const approved = !skipped && isApproved(problem, choice);
+      return {
+        question: problem.question,
+        pick: skipped ? "Skipped" : problem.answers[choice][1],
+        preferred: preferredLabel(problem),
+        reason: problem.reason,
+        delta: skipped ? applySkip(0) : applyAnswer(0, approved)
+      };
+    });
+  }
+
   function visibleAnswers(challenge) {
     return challenge ? challenge.answers.map(([, label]) => label) : [];
   }
@@ -108,6 +123,7 @@
     repeatActivation,
     nextRound,
     summarizeRound,
+    reviewRound,
     isApproved,
     applyAnswer,
     applySkip,

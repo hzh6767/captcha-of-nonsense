@@ -150,3 +150,24 @@ test("mouse double clicks are guarded and keyboard activations remain independen
   assert.equal(repeatActivation(0, true, 20), false);
   assert.equal(repeatActivation(0, false, 10), false);
 });
+
+test("all 16,807 five-question paths reconcile the recap and the actual score", () => {
+  for (let path = 0; path < 7 ** challenges.length; path++) {
+    const choices = challenges.map((_, i) => {
+      const n = Math.floor(path / 7 ** i) % 7;
+      return n === 6 ? null : n;
+    });
+    const review = globalThis.NonsenseScoring.reviewRound(choices);
+    const { verified, inconclusive, skipped } = summarizeRound(choices);
+    assert.equal(review.length, challenges.length);
+    assert.equal(review.reduce((sum, row) => sum + row.delta, 0),
+      verified * PASS_DELTA + inconclusive * FAIL_DELTA + skipped * SKIP_DELTA);
+    review.forEach((row, i) => {
+      const c = challenges[i];
+      assert.equal(row.pick, choices[i] === null ? "Skipped" : visibleAnswers(c)[choices[i]]);
+      assert.equal(row.preferred, preferredLabel(c));
+      assert.equal(row.reason, c.reason);
+      assert.equal(row.question, c.question);
+    });
+  }
+});
